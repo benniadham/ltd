@@ -113,7 +113,7 @@ namespace ltd
          * @brief
          * Execute the given build plan by performing each build task in sequence.
          */
-        bool run_build_plan(build_plan& plan) const;
+        bool run_build_plan(build_plan& plan, const string& plan_name) const;
 
         /**
          * @brief

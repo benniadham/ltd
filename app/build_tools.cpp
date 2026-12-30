@@ -175,7 +175,8 @@ namespace ltd
         log::debug("Planned %d files for compilation and library creation", plan.size());
 
         // run the plan
-        if(run_build_plan(plan) == false)
+        string plan_name = "(Lib) " + name;
+        if(run_build_plan(plan, plan_name) == false)
             return false;
 
         log::trace("Successfully built library: %s", name);
@@ -198,7 +199,8 @@ namespace ltd
             return false;
             
         // run the plan
-        if (run_build_plan(plan) == false)
+        string plan_name = "(App) " + name;
+        if (run_build_plan(plan, plan_name) == false)
             return false;
 
         log::trace("Successfully built application: %s", name);
@@ -246,15 +248,16 @@ namespace ltd
     {
         log::debug("Trying to build test targets...");
 
+        
         // create plan
         build_plan plan;
         plan_dir_compilation(plan, "tests");
         log::debug("Planned %d files for compilation", plan.size());
-        run_build_plan(plan);
+        run_build_plan(plan, "(Tests) Compilation");
 
         plan.clear();
         plan_tests_linking(plan);
-        if(run_build_plan(plan) == false)
+        if(run_build_plan(plan, "(Tests) Linking") == false)
             return false;
 
         log::trace("Successfully built test targets");
@@ -286,7 +289,7 @@ namespace ltd
 
         auto dir = the_home.get_active_build_dir(debug) + "/" + sub_dir;
         if (!fs::exists(dir)) {
-            log::fatal("Missing build directory: %s", dir);
+            log::debug("Missing build directory: %s", dir);
             return false;
         }
 
@@ -306,7 +309,7 @@ namespace ltd
 
         auto dir = the_home.get_active_build_dir(debug) + "/" + sub_dir;
         if (!fs::exists(dir)) {
-            log::fatal("Missing build directory: %s", dir);
+            log::debug("Missing build directory: %s", dir);
             return false;
         }
 
@@ -325,7 +328,7 @@ namespace ltd
         log::trace("Planning tests linking");
         auto dir = the_home.get_active_build_dir(debug) + "/tests";
         if (!fs::exists(dir)) {
-            log::fatal("Missing build directory for tests: %s", dir);
+            log::debug("Missing build directory for tests: %s", dir);
             return false;
         }
         log::trace("Looking for object files in: %s", dir);
@@ -358,7 +361,7 @@ namespace ltd
         auto source_dir = the_home.get_active_project_dir() + "/" + sub_dir; 
         log::trace("Source directory: %s", source_dir);
         if (!fs::exists(source_dir)) {
-            log::fatal("Missing source directory to build: %s", source_dir); 
+            log::debug("Missing source directory to build: %s", source_dir); 
             return false; 
         }
 
@@ -416,10 +419,10 @@ namespace ltd
         return true;
     }
 
-    bool build_tools::run_build_plan(build_plan& plan) const
+    bool build_tools::run_build_plan(build_plan& plan, const string& plan_name) const
     {
         if (plan.empty()) {
-            log::info("Nothing to build. All targets are up to date.");
+            log::info("Nothing to build for plan '%s'. All targets are up to date.", plan_name);
             return true;
         }
 
