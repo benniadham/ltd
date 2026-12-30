@@ -89,3 +89,26 @@ argument.
 ```
 
 Test id starts from 0. In this example, the program will run the second test case.
+
+## Object and pointer
+
+`ltd::object<T>` in `<ltd/stdltd.hpp>` uniquely owns an object. It can adopt a
+pointer allocated with `new`, or be created with `create_object` for a memory
+pool. `get_pointer()` creates a copyable `ltd::pointer` observer:
+
+```C++
+ltd::object<int> owner(new int(42));
+auto observer = owner.get_pointer();
+if (observer.is_valid())
+    *observer = 7;
+```
+
+Observers become invalid as soon as the owner is destroyed or replaced, even
+though they keep the managed object alive. The object and reference counter are
+destroyed after the owner and all observers release their references. Calling
+`is_valid()` on an invalid observer releases that observer's reference, as do
+`get()`, `is_null()`, and conversion to `bool`. An invalid observer's `get()`
+returns `nullptr`; check validity before dereferencing it. A memory pool supplied to
+`create_object` must outlive the owner and all observers.
+
+These types require external synchronization when used across threads.
