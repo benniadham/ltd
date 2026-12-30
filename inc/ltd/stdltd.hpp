@@ -176,13 +176,6 @@ namespace ltd
         T *raw_ptr;
         ref_counter *ref_cnt;       
 
-    public:
-        /**
-         * @brief
-         * Default constructor
-         */
-        pointer() noexcept : raw_ptr(nullptr), ref_cnt(nullptr) {}      
-        
         /**
          * @brief
          * Parameterized constructor
@@ -193,6 +186,13 @@ namespace ltd
                 ref_cnt->increment();
             }
         }
+
+    public:
+        /**
+         * @brief
+         * Default constructor
+         */
+        pointer() noexcept : raw_ptr(nullptr), ref_cnt(nullptr) {}      
 
         /**
          * @brief
@@ -298,6 +298,9 @@ namespace ltd
                 }
             }
         }            
+
+        template<class U, class E>
+        friend class object;
     };
 
     /**
@@ -311,18 +314,18 @@ namespace ltd
         T *raw_ptr;
         std::variant<std::monostate,ref_counter*,memory_pool*> holder;
 
+        /**
+         * @brief
+         * Parameterized constructor
+         */
+        object(T *pointer, memory_pool *d) noexcept : raw_ptr(pointer), holder(d) {}
+
     public:
         /**
          * @brief
          * Default constructor
          */
         object() noexcept : raw_ptr(nullptr), holder(std::monostate{}) {}
-
-        /**
-         * @brief
-         * Parameterized constructor
-         */
-        object(T *pointer, memory_pool *d) noexcept : raw_ptr(pointer), holder(d) {}
 
         /**
          * @brief
@@ -453,6 +456,12 @@ namespace ltd
                 raw_ptr = nullptr;
             }
         }
+
+        template<class U, typename... Args>
+        friend multi_ret<object<U>,err> create_object(memory_pool *pool, Args&&... args) noexcept;
+
+        template<class U>
+        friend object<U,cpp_dltr<U>> attach_object(U *ptr) noexcept;
     };
 
     /**
@@ -460,7 +469,7 @@ namespace ltd
      * Create object<T,D> by creating the dynamically allocated object with 
      * given memory pool.
      */
-    template<typename T, typename... Args>
+    template<class T, typename... Args>
     multi_ret<object<T>,err> create_object(memory_pool *pool, Args&&... args) noexcept
     {
         auto [allocated_ptr, mem_pool, allocation_err] = pool->allocate(sizeof(T));     
@@ -480,9 +489,9 @@ namespace ltd
 
     /**
      * @brief
-     * Create object<T,D> by attaching POCO.
+     * Create object<T,D> by attaching POCO (Plain Old C++ Object).
      */
-    template<typename T, typename... Args>
+    template<class T>
     object<T,cpp_dltr<T>> attach_object(T *ptr) noexcept
     {
         object<T,cpp_dltr<T>> obj(ptr,nullptr);

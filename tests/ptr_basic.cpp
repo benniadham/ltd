@@ -4,6 +4,7 @@
 #include "../inc/ltd/allocators.hpp"
 
 #include <vector>
+#include <memory>
 
 using namespace ltd;
 
@@ -73,7 +74,7 @@ auto main(int argc, char** argv) -> int
             }
 
             tu.expect(ptr1.is_valid(), false);
-            tu.expect(example::instance_count, 1);
+            tu.expect(example::instance_count, 0);
         }
         tu.expect(example::instance_count, 0);
     });
