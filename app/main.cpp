@@ -20,17 +20,18 @@ std::string exec_and_capture_output(const std::string& cmd) {
     std::array<char, 128> buffer;
     std::string result;
     
-    std::unique_ptr<FILE, decltype(&pclose)> pipe(popen(cmd.c_str(), "r"), pclose);
+    FILE* pipe = popen(cmd.c_str(), "r");
     
     if (!pipe) {
         throw std::runtime_error("popen() failed!");
     }
     
     // Read the output chunk by chunk
-    while (fgets(buffer.data(), buffer.size(), pipe.get()) != nullptr) {
+    while (fgets(buffer.data(), buffer.size(), pipe) != nullptr) {
         result += buffer.data();
     }
     
+    pclose(pipe);
     return result;
 }
 
@@ -60,7 +61,7 @@ auto main(int argc, char* argv[]) -> int
 
     if(the_home.is_active_project_set()) {
         log::debug("Active project is set to '%s'", the_home.get_active_project_name());
-        log::trace("Active project dir is '%s'", the_home.get_active_project_dir());
+        log::trace("Active project directory is '%s'", the_home.get_active_project_dir());
     }
 
     switch(cmd_info.command)
@@ -210,7 +211,6 @@ auto main(int argc, char* argv[]) -> int
         }
         break;
     case Command::test:
-        log::info("Command: test");
         {
             if(cmd_info.build_target.empty() || cmd_info.build_target == "tests" || cmd_info.build_target == "all") {
                 auto active_project = the_home.get_active_project_name();
@@ -317,7 +317,6 @@ auto main(int argc, char* argv[]) -> int
         }        
         break;
     case Command::run:
-        log::info("Command: run");
         {
             auto run_file = the_home.get_active_build_dir(cmd_info.debug_mode > 0) + "/" + cmd_info.run;
             if(!fs::exists(run_file)) {
